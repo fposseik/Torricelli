@@ -1,5 +1,5 @@
 ===== Verified crystallographic values  =====
-- 6H-SiC: Bauer et al. Phys. Rev. B 57, 2647 (1998)
+- 4H-SiC and 6H-SiC: Bauer et al. Phys. Rev. B 57, 2647 (1998)
 - Au:
 - Ag:
 - Cu:
@@ -15,9 +15,11 @@ Data are compiled from different sources:
 - http://mateck.com
 - http://materials.springer.com/periodictable
 - https://www.webelements.com
+- Bi2Se3: Nakajima, J. Phys. Chem. Solids, 24, 479 (1963)
+- Bi2Se3: Vicente et al., Inorg. Chem., 38, 2131 (1999)
 
 ===== DW  =====
-- 6H-SiC: Zywietz et al. Phys. Rev. B 54, 1791 (1996)
+- 4H-SiC and 6H-SiC: Zywietz et al. Phys. Rev. B 54, 1791 (1996)
 - All cubic materials: Warren, X-ray diffraction, Addison-Wesley publishing company (1969)
 - Many elemental crystals: Gao et al. Acta Cryst. A55, 926 (1999)
 - Many elemental crystals: Sears et al. Acta Cryst. A47, 441 (1991)
@@ -27,7 +29,8 @@ Data are compiled from different sources:
 ===== Lattices/AtomCoordinates_nnn.csv  =====
 - W. G. Wyckoff, Crystal Structures, Vol. 1, 2nd Ed., R. E. Kreiger publishing company, Malabar Florida (1982) --> faceCentered, baseCentered, diamond and HCP
 - http://materials.springer.com/periodictable --> rockSalt
-- Shaffer et al. Acta Cryst. B25, 477 (1969) --> HEX Wurtzite
+- Shaffer et al. Acta Cryst. B25, 477 (1969) --> HEX Wurtzite 6H-SiC
+- Bi2Se3: Nakajima, J. Phys. Chem. Solids, 24, 479 (1963) +  Landolt-Börnstein, III C41
 
 ===== Atomic scattering factors  =====
 - Atomic scattering factors (f1 and f2): http://henke.lbl.gov/optical_constants/asf.html
