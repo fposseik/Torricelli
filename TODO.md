@@ -11,7 +11,7 @@ Tasks to implement step by step, in the suggested order. Several depend on earli
 2. **Automated regression test from the two example data sets.** A script that runs the theory calculation and both fits without the GUI and compares the results with the manual's values (F_c = 0.871 / P_c = 0.688 for SiC, 0.861 / 0.524 for hBN). It covers the CLAUDE.md rule, and every later step can be checked against it.
 3. **A more robust fix for the phase kink**, for example detecting π jumps systematically (`np.unwrap` or similar) instead of the branch and critical-point logic. The test from step 2 shows straight away whether it changes the results.
 4. **Equation references in comments.** Start with the physics (structure factor, η, reflectivity, phase, DW, the yield equation), then keep it as a rule for all new code (could go into CLAUDE.md).
-5. **QSettings for the GUI state**, replacing `imports/user_settings`.
+5. ✅ **QSettings for the GUI state**, replacing `imports/user_settings`. Settings are stored in `%APPDATA%\Torricelli\Torricelli.ini` (Windows) and saved on every change; more widgets can be added with one line in `restore_GUI_settings`.
 
 ## Phase 1 – Data and settings
 
@@ -30,6 +30,11 @@ Tasks to implement step by step, in the suggested order. Several depend on earli
 12. **See the Argand diagram change live while adjusting XPS fit parameters.**
 13. **Later:** make maximizing the coherent fraction part of the XPS fit optimization.
 
-## Other open points
+## Final step – Update the manual
 
-- The manual's installation section still mentions Python 3.7 and `pip install torricelli`, and the 2026 phase calculation isn't documented yet.
+The manual is only updated at the very end. Collect here what has to change:
+
+- Installation section: still mentions Python 3.7 and `pip install torricelli` → Python 3.14, PySide6, `requirements.txt` (as in README.md).
+- The 2026 phase calculation isn't documented yet.
+- Folder-structure chapter: `imports/user_settings` no longer exists; the GUI state is in `%APPDATA%\Torricelli\Torricelli.ini` (QSettings).
+- Example data sets: say that the core-level element Z must be set (Z = 7 for the N1s hBN example, otherwise γ is wrong).

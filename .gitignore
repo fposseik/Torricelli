@@ -1,6 +1,3 @@
-# Project specific:
-imports/user_settings
-
 # emacs ignore files
 *.~
 
@@ -108,5 +105,4 @@ venv.bak/
 
 # mypy
 .mypy_cache/
-Torricelli/imports/user_settings
 *.md~

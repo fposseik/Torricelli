@@ -44,10 +44,12 @@ import pyqtgraph as pg
 import pyqtgraph.exporters  # is not imported automatically with pyqtgraph in newer versions
 from PySide6 import QtCore
 from PySide6.QtGui import QColor, QCursor, QFont, QIcon, QPixmap, QTextCursor
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QColorDialog, QDialog,
-                               QFileDialog, QInputDialog, QLabel, QMainWindow,
-                               QMessageBox, QProgressBar, QTextEdit,
-                               QTreeWidgetItem, QWidget)
+from PySide6.QtWidgets import (QAbstractButton, QAbstractItemView, QApplication,
+                               QCheckBox, QColorDialog, QComboBox, QDialog,
+                               QDoubleSpinBox, QFileDialog, QInputDialog, QLabel,
+                               QLineEdit, QMainWindow, QMessageBox, QProgressBar,
+                               QRadioButton, QSpinBox, QTextEdit, QTreeWidgetItem,
+                               QWidget)
 import shiboken6  # to delete the underlying C++ objects (replaces sip.delete)
 
 # file writing/reading
@@ -142,6 +144,11 @@ class Torricelli(QMainWindow):
         super(Torricelli, self).__init__(parent)
         self.ui = Ui_MainWindow()
         self.__version__ = __version__
+        # GUI state of the previous session, stored in an INI file in the user's
+        # configuration folder (on Windows: %APPDATA%\Torricelli\Torricelli.ini)
+        self.settings = QtCore.QSettings(QtCore.QSettings.Format.IniFormat,
+                                         QtCore.QSettings.Scope.UserScope,
+                                         'Torricelli', 'Torricelli')
 
         self.ui.setupUi(self)
         self.loadAll_csv_Files(
@@ -5117,7 +5124,7 @@ class Torricelli(QMainWindow):
 
         self.prepare_the_plot_panels()
         self.Connect_QtWidgets_and_Functions()
-        self.read_in_user_settings()
+        self.restore_GUI_settings()
         self.ui.tab_Main.setCurrentIndex(0)
         self.refresh_sample_P_value()
         self.refresh_sample_b_and_theta_value()
@@ -5214,55 +5221,15 @@ class Torricelli(QMainWindow):
         self.ui.verticalLayout_fit_ey.addWidget(self.Pyqt_View_ey_fit)
         self.Pyqt_View_ey_fit.enableAutoRange()
 
-    ## Action to be taken when Torrivelli is quited:
-    # Saves a number of information (folder, values)
-    # This file will be read by next use by read_in_user_settings
+    ## Action to be taken when Torricelli is closed.
+    # The GUI state is already saved in QSettings each time a value changes
+    # (see Load_autoSave_in_QSettings), so only the Argand list is saved here.
     def closeEvent(self, event):
         # Stop the event filters first: during shutdown they would otherwise be called
         # for widgets whose C++ objects are already being destroyed.
         self.ui.treeWidget_Argand_List.viewport().removeEventFilter(self)
         self.removeEventFilter(self)
-        user_file_name = Torricelli_program_folder_path + os.sep + 'imports' + os.sep + 'user_settings'
-        user_file = open(user_file_name, 'w', encoding='utf-8')
-        user_file.write(self.ui.LineEdit_CurrentWorkingDirectory.text() + '\n')
-        # Tab Theoretical refl and phase
-        user_file.write(str(self.ui.doubleSpinBox_theoReflRange.value()) + '\n')
-        user_file.write(
-            str(self.ui.doubleSpinBox_sample_deviation_NI.value()) + '\n')
-        user_file.write(str(self.ui.doubleSpinBox_sample_miscut.value()) + '\n')
-        user_file.write(
-            str(self.ui.radioButton_Sample_Elemental.isChecked()) +
-            '\n')  # Elemental or Compound
-        user_file.write(
-            str(self.ui.comboBox_Sample_Elemental_Element.currentIndex()) +
-            '\n')
-        user_file.write(
-            str(self.ui.comboBox_Sample_Compound_Element.currentIndex()) + '\n')
-        user_file.write(str(self.ui.spinBox_Sample_Elemental_h.value()) + '\n')
-        user_file.write(str(self.ui.spinBox_Sample_Elemental_k.value()) + '\n')
-        user_file.write(str(self.ui.spinBox_Sample_Elemental_l.value()) + '\n')
-        user_file.write(str(self.ui.spinBox_Sample_Compound_h.value()) + '\n')
-        user_file.write(str(self.ui.spinBox_Sample_Compound_k.value()) + '\n')
-        user_file.write(str(self.ui.spinBox_Sample_Compound_l.value()) + '\n')
-        # Tab Fit Yield
-        user_file.write(str(self.ui.radioButton_D_approx.isChecked()) + '\n')
-        user_file.write(
-            str(self.ui.spinBox_NonDipolar_Element_Z.value()) +
-            '\n')  # Z element
-        user_file.write(str(self.ui.doubleSpinBox_ndp_delta_p.value()) +
-                        '\n')  # delta p
-        user_file.write(str(self.ui.doubleSpinBox_ndp_delta_d.value()) +
-                        '\n')  # delta d
-        user_file.write(str(self.ui.doubleSpinBox_ndp_phi.value()) +
-                        '\n')  # phi
-        user_file.write(
-            str(self.ui.doubleSpinBox_EYinit_man_gamma.value()) +
-            '\n')  # manual gamma
-        user_file.write(
-            str(self.ui.doubleSpinBox_EYinit_man_SR.value()) +
-            '\n')  # manual sr
-
-        user_file.close()
+        self.settings.sync()  # write the settings file now
         # save argand diagram if there is one
         root = self.ui.treeWidget_Argand_List.invisibleRootItem()
         if root.childCount() > 0:
@@ -5274,84 +5241,94 @@ class Torricelli(QMainWindow):
         )  # in this particular case, the closeEvent(), one should keep the event.accept(), as advised here:
         # http://doc.qt.digia.com/qq/qq11-events.html
 
-    ## Loads a number of information (folder, values) saved from the last use of
-    # Torricelli. This file has been created by: closeEvent
-    def read_in_user_settings(self):
-        try:
-            with open(
-                    Torricelli_program_folder_path + os.sep + 'imports' +
-                    os.sep + 'user_settings', 'r', encoding='utf-8', errors='replace') as f:
-                last_folder = f.readline().rstrip('\n')
-                self.ui.LineEdit_CurrentWorkingDirectory.setText(last_folder)
-                # Only re-open the last folder if it still exists: an empty or missing
-                # folder would otherwise pop up the folder dialog at start-up.
-                if last_folder and os.path.isdir(last_folder):
-                    self.choose_dataFolder(last_folder)
+    ## Restores the value of a widget from the previous session (QSettings), and
+    # connects the widget so that each later change is saved in QSettings right away.
+    # Supported: QDoubleSpinBox, QSpinBox, QComboBox (by item text), QRadioButton/QCheckBox, QLineEdit.
+    def Load_autoSave_in_QSettings(self, widget):
+        if widget.objectName() == '':
+            print('No name defined for this widget! Use the function .setObjectName() after object creation.\n\t--> ', widget)
+            return
+        name = 'GUI/' + widget.objectName()
+        s = self.settings
 
+        if s.contains(name):
+            try:
+                if isinstance(widget, QDoubleSpinBox):
+                    widget.setValue(s.value(name, type=float))
+                elif isinstance(widget, QSpinBox):
+                    widget.setValue(s.value(name, type=int))
+                elif isinstance(widget, QComboBox):
+                    # by text, so that adding entries to the database does not shift the selection
+                    index = widget.findText(s.value(name, type=str))
+                    if index >= 0:
+                        widget.setCurrentIndex(index)
+                elif isinstance(widget, QAbstractButton):
+                    # for exclusive radio buttons, only the checked one has an effect
+                    if s.value(name, type=bool):
+                        widget.setChecked(True)
+                elif isinstance(widget, QLineEdit):
+                    widget.setText(s.value(name, type=str))
+                else:
+                    print('****** Load_autoSave_in_QSettings Unsupported type:', name)
+            except (TypeError, ValueError) as e:
+                print('****** Load_autoSave_in_QSettings could not restore', name, ':', e)
+
+        if isinstance(widget, (QDoubleSpinBox, QSpinBox)):
+            widget.valueChanged.connect(lambda val, n=name: s.setValue(n, val))
+        elif isinstance(widget, QComboBox):
+            widget.currentTextChanged.connect(lambda txt, n=name: s.setValue(n, txt))
+        elif isinstance(widget, QAbstractButton):
+            widget.toggled.connect(lambda checked, n=name: s.setValue(n, checked))
+        elif isinstance(widget, QLineEdit):
+            widget.textChanged.connect(lambda txt, n=name: s.setValue(n, txt))
+
+    ## Restores the GUI state of the previous session and keeps saving it while Torricelli is used.
+    # Replaces the former imports/user_settings file.
+    def restore_GUI_settings(self):
+        ui = self.ui
+        # Defaults, used when there is no saved value yet (first start)
+        ui.doubleSpinBox_theoReflRange.setValue(10)
+        ui.comboBox_Sample_Elemental_Element.setCurrentIndex(10)
+        ui.spinBox_NonDipolar_Element_Z.setValue(6)
+        ui.doubleSpinBox_sample_miscut.setValue(0)
+        ui.doubleSpinBox_sample_deviation_NI.setValue(3.5)
+        ui.radioButton_pi_pol_light.setChecked(True)
+        ui.doubleSpinBox_ndp_phi.setValue(90)
+        ui.doubleSpinBox_ndp_delta_p.setValue(0)
+        ui.doubleSpinBox_ndp_delta_d.setValue(0)
+
+        # Same order as in the former user_settings file
+        for widget in (
                 # Tab theoretical reflectivity and phase
-                self.ui.doubleSpinBox_theoReflRange.setValue(
-                    float(f.readline().rstrip('\n')))
-                self.ui.doubleSpinBox_sample_deviation_NI.setValue(
-                    float(f.readline().rstrip('\n')))
-                self.ui.doubleSpinBox_sample_miscut.setValue(
-                    float(f.readline().rstrip('\n')))
-                if f.readline().rstrip('\n') in ['True']:
-                    self.ui.radioButton_Sample_Elemental.setChecked(True)
-                else:
-                    self.ui.radioButton_Sample_Compound.setChecked(True)
-                self.ui.comboBox_Sample_Elemental_Element.setCurrentIndex(
-                    int(f.readline().rstrip('\n')))
-                self.ui.comboBox_Sample_Compound_Element.setCurrentIndex(
-                    int(f.readline().rstrip('\n')))
-                self.ui.spinBox_Sample_Elemental_h.setValue(
-                    int(f.readline().rstrip('\n')))
-                self.ui.spinBox_Sample_Elemental_k.setValue(
-                    int(f.readline().rstrip('\n')))
-                self.ui.spinBox_Sample_Elemental_l.setValue(
-                    int(f.readline().rstrip('\n')))
-                self.ui.spinBox_Sample_Compound_h.setValue(
-                    int(f.readline().rstrip('\n')))
-                self.ui.spinBox_Sample_Compound_k.setValue(
-                    int(f.readline().rstrip('\n')))
-                self.ui.spinBox_Sample_Compound_l.setValue(
-                    int(f.readline().rstrip('\n')))
+                ui.doubleSpinBox_theoReflRange,
+                ui.doubleSpinBox_sample_deviation_NI,
+                ui.doubleSpinBox_sample_miscut,
+                ui.radioButton_Sample_Elemental, ui.radioButton_Sample_Compound,
+                ui.comboBox_Sample_Elemental_Element,
+                ui.comboBox_Sample_Compound_Element,
+                ui.spinBox_Sample_Elemental_h, ui.spinBox_Sample_Elemental_k, ui.spinBox_Sample_Elemental_l,
+                ui.spinBox_Sample_Compound_h, ui.spinBox_Sample_Compound_k, ui.spinBox_Sample_Compound_l,
+                # Tab fit yield
+                ui.radioButton_D_approx, ui.radioButton_DQ_approx,
+                ui.spinBox_NonDipolar_Element_Z,
+                ui.doubleSpinBox_ndp_delta_p,
+                ui.doubleSpinBox_ndp_delta_d,
+                ui.doubleSpinBox_ndp_phi,
+                ui.doubleSpinBox_EYinit_man_gamma,
+                ui.doubleSpinBox_EYinit_man_SR):
+            self.Load_autoSave_in_QSettings(widget)
 
-                # Tab Fit yield
-                if f.readline().rstrip('\n') in ['True']:
-                    self.ui.radioButton_D_approx.setChecked(True)
-                else:
-                    self.ui.radioButton_DQ_approx.setChecked(True)
-                self.ui.spinBox_NonDipolar_Element_Z.setValue(
-                    int(f.readline().rstrip('\n')))
-                self.ui.doubleSpinBox_ndp_delta_p.setValue(
-                    float(f.readline().rstrip('\n')))
-                self.ui.doubleSpinBox_ndp_delta_d.setValue(
-                    float(f.readline().rstrip('\n')))
-                self.ui.doubleSpinBox_ndp_phi.setValue(
-                    float(f.readline().rstrip('\n')))
-                self.ui.doubleSpinBox_EYinit_man_gamma.setValue(
-                    float(f.readline().rstrip('\n')))
-                self.ui.doubleSpinBox_EYinit_man_SR.setValue(
-                    float(f.readline().rstrip('\n')))
-
-        except (IOError, ValueError) as e:
-            print(
-                e,
-                '\nEither your \"user_settings\" files does not exist yet, or the format is too old. A new file is created'
-            )
-            self.ui.LineEdit_CurrentWorkingDirectory.setText(
+        # Working directory: only re-open it if it still exists, otherwise the folder
+        # dialog would pop up at start-up. Only real folders are saved.
+        last_folder = self.settings.value('GUI/workingDirectory', '', type=str)
+        if last_folder and os.path.isdir(last_folder):
+            self.choose_dataFolder(last_folder)
+        else:
+            ui.LineEdit_CurrentWorkingDirectory.setText(
                 'SET THE WORKING DIRECTORY !!! AS WELL AS \u03BE AND \u03B2')
-            self.ui.statusbar.showMessage(
-                "Default folder and file number used.", 5000)
-            self.ui.doubleSpinBox_theoReflRange.setValue(10)
-            self.ui.comboBox_Sample_Elemental_Element.setCurrentIndex(10)
-            self.ui.spinBox_NonDipolar_Element_Z.setValue(6)
-            self.ui.doubleSpinBox_sample_miscut.setValue(0)
-            self.ui.doubleSpinBox_sample_deviation_NI.setValue(3.5)
-            self.ui.radioButton_pi_pol_light.setChecked(True)
-            self.ui.doubleSpinBox_ndp_phi.setValue(90)
-            self.ui.doubleSpinBox_ndp_delta_p.setValue(0)
-            self.ui.doubleSpinBox_ndp_delta_d.setValue(0)
+            ui.statusbar.showMessage("Default folder and file number used.", 5000)
+        ui.LineEdit_CurrentWorkingDirectory.textChanged.connect(
+            lambda txt: self.settings.setValue('GUI/workingDirectory', txt) if os.path.isdir(txt) else None)
 
     def angularModeOption(self):
         # toggle between angular single slice mode and "normal" mode
