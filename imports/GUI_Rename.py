@@ -1,69 +1,82 @@
 # -*- coding: utf-8 -*-
 
-# Form implementation generated from reading ui file 'imports/GUI_Rename.ui'
-#
-# Created: Mon Sep 12 16:02:51 2016
-#      by: PyQt4 UI code generator 4.11.3
-#
-# WARNING! All changes made in this file will be lost!
+################################################################################
+## Form generated from reading UI file 'GUI_Rename.ui'
+##
+## Created by: Qt User Interface Compiler version 6.12.1
+##
+## WARNING! All changes made in this file will be lost when recompiling UI file!
+################################################################################
 
-from PyQt4 import QtCore, QtGui
-
-try:
-    _fromUtf8 = QtCore.QString.fromUtf8
-except AttributeError:
-    def _fromUtf8(s):
-        return s
-
-try:
-    _encoding = QtGui.QApplication.UnicodeUTF8
-    def _translate(context, text, disambig):
-        return QtGui.QApplication.translate(context, text, disambig, _encoding)
-except AttributeError:
-    def _translate(context, text, disambig):
-        return QtGui.QApplication.translate(context, text, disambig)
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QAbstractButton, QApplication, QDialog, QDialogButtonBox,
+    QGridLayout, QHBoxLayout, QLabel, QLineEdit,
+    QSizePolicy, QWidget)
 
 class Ui_Dialog_Rename(object):
     def setupUi(self, Dialog_Rename):
-        Dialog_Rename.setObjectName(_fromUtf8("Dialog_Rename"))
+        if not Dialog_Rename.objectName():
+            Dialog_Rename.setObjectName(u"Dialog_Rename")
         Dialog_Rename.resize(368, 149)
-        self.horizontalLayout = QtGui.QHBoxLayout(Dialog_Rename)
-        self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
-        self.gridLayout = QtGui.QGridLayout()
-        self.gridLayout.setObjectName(_fromUtf8("gridLayout"))
-        self.buttonBox = QtGui.QDialogButtonBox(Dialog_Rename)
-        self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
-        self.buttonBox.setObjectName(_fromUtf8("buttonBox"))
+        self.horizontalLayout = QHBoxLayout(Dialog_Rename)
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.gridLayout = QGridLayout()
+        self.gridLayout.setObjectName(u"gridLayout")
+        self.buttonBox = QDialogButtonBox(Dialog_Rename)
+        self.buttonBox.setObjectName(u"buttonBox")
+        self.buttonBox.setOrientation(Qt.Horizontal)
+        self.buttonBox.setStandardButtons(QDialogButtonBox.Cancel|QDialogButtonBox.Ok)
+
         self.gridLayout.addWidget(self.buttonBox, 4, 0, 1, 1)
-        self.label = QtGui.QLabel(Dialog_Rename)
-        font = QtGui.QFont()
+
+        self.label = QLabel(Dialog_Rename)
+        self.label.setObjectName(u"label")
+        font = QFont()
         font.setBold(True)
-        font.setWeight(75)
         self.label.setFont(font)
-        self.label.setObjectName(_fromUtf8("label"))
+
         self.gridLayout.addWidget(self.label, 0, 0, 1, 1)
-        self.label_3 = QtGui.QLabel(Dialog_Rename)
-        self.label_3.setObjectName(_fromUtf8("label_3"))
+
+        self.label_3 = QLabel(Dialog_Rename)
+        self.label_3.setObjectName(u"label_3")
+
         self.gridLayout.addWidget(self.label_3, 3, 0, 1, 1)
-        self.lineEdit_newName = QtGui.QLineEdit(Dialog_Rename)
-        self.lineEdit_newName.setPlaceholderText(_fromUtf8(""))
-        self.lineEdit_newName.setObjectName(_fromUtf8("lineEdit_newName"))
+
+        self.lineEdit_newName = QLineEdit(Dialog_Rename)
+        self.lineEdit_newName.setObjectName(u"lineEdit_newName")
+
         self.gridLayout.addWidget(self.lineEdit_newName, 1, 0, 1, 1)
-        self.label_2 = QtGui.QLabel(Dialog_Rename)
-        self.label_2.setObjectName(_fromUtf8("label_2"))
+
+        self.label_2 = QLabel(Dialog_Rename)
+        self.label_2.setObjectName(u"label_2")
+
         self.gridLayout.addWidget(self.label_2, 2, 0, 1, 1)
+
+
         self.horizontalLayout.addLayout(self.gridLayout)
 
+
         self.retranslateUi(Dialog_Rename)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), Dialog_Rename.accept)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), Dialog_Rename.reject)
-        QtCore.QMetaObject.connectSlotsByName(Dialog_Rename)
+        self.buttonBox.accepted.connect(Dialog_Rename.accept)
+        self.buttonBox.rejected.connect(Dialog_Rename.reject)
+
+        QMetaObject.connectSlotsByName(Dialog_Rename)
+    # setupUi
 
     def retranslateUi(self, Dialog_Rename):
-        Dialog_Rename.setWindowTitle(_translate("Dialog_Rename", "Rename", None))
-        self.label.setText(_translate("Dialog_Rename", "Please choose a new Name for the element:", None))
-        self.label_3.setToolTip(_translate("Dialog_Rename", "If a group is selected all the containing items will be regrouped. The argand diagram is automatically saved before regrouping.", None))
-        self.label_3.setText(_translate("Dialog_Rename", "the name will be a prefix following by an iterator.", None))
-        self.label_2.setText(_translate("Dialog_Rename", "If you have selected more than one Item,", None))
+        Dialog_Rename.setWindowTitle(QCoreApplication.translate("Dialog_Rename", u"Rename", None))
+        self.label.setText(QCoreApplication.translate("Dialog_Rename", u"Please choose a new Name for the element:", None))
+#if QT_CONFIG(tooltip)
+        self.label_3.setToolTip(QCoreApplication.translate("Dialog_Rename", u"If a group is selected all the containing items will be regrouped. The argand diagram is automatically saved before regrouping.", None))
+#endif // QT_CONFIG(tooltip)
+        self.label_3.setText(QCoreApplication.translate("Dialog_Rename", u"the name will be a prefix following by an iterator.", None))
+        self.lineEdit_newName.setPlaceholderText("")
+        self.label_2.setText(QCoreApplication.translate("Dialog_Rename", u"If you have selected more than one Item,", None))
+    # retranslateUi
 

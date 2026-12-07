@@ -1,0 +1,8 @@
+# Packages needed to run Torricelli (tested with Python 3.14 and the versions below)
+PySide6>=6.12
+pyqtgraph>=0.14
+numpy>=2.5
+scipy>=1.18
+lmfit>=1.3.4
+matplotlib>=3.11
+packaging>=26

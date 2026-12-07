@@ -42,12 +42,13 @@ if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
 # GUI and plotting
 import pyqtgraph as pg
 import pyqtgraph.exporters  # is not imported automatically with pyqtgraph in newer versions
-from PyQt5 import QtCore
-from PyQt5.QtGui import QColor, QCursor, QFont, QIcon, QPixmap, QTextCursor
-from PyQt5.QtWidgets import (QAbstractItemView, QApplication, QColorDialog, QDialog,
-                             QFileDialog, QInputDialog, QLabel, QMainWindow,
-                             QMessageBox, QProgressBar, QTextEdit,
-                             QTreeWidgetItem, QWidget)
+from PySide6 import QtCore
+from PySide6.QtGui import QColor, QCursor, QFont, QIcon, QPixmap, QTextCursor
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QColorDialog, QDialog,
+                               QFileDialog, QInputDialog, QLabel, QMainWindow,
+                               QMessageBox, QProgressBar, QTextEdit,
+                               QTreeWidgetItem, QWidget)
+import shiboken6  # to delete the underlying C++ objects (replaces sip.delete)
 
 # file writing/reading
 import configparser
@@ -61,7 +62,6 @@ import glob  # for fancy pathname handeling
 
 # miscellaneous
 from packaging.version import Version
-import sip  # includes C++ libaries
 from operator import itemgetter
 import ast
 from ast import literal_eval
@@ -91,7 +91,7 @@ interp1d_kind = 'linear'
 class QDialog_rename(QDialog):
 
     def __init__(self, parent=None):
-        QWidget.__init__(self, parent)
+        super().__init__(parent)
         self.ui = Ui_Dialog_Rename()
         self.ui.setupUi(self)
 
@@ -101,7 +101,7 @@ class QDialog_rename(QDialog):
 class QDialog_symbol(QDialog):
 
     def __init__(self, parent=None):
-        QWidget.__init__(self, parent)
+        super().__init__(parent)
         self.ui = Ui_Dialog_SymbolList()
         self.ui.setupUi(self)
 
@@ -110,7 +110,7 @@ class QDialog_symbol(QDialog):
 class QDialog_manualVal(QDialog):
 
     def __init__(self, parent=None):
-        QWidget.__init__(self, parent)
+        super().__init__(parent)
         self.ui = Ui_Dialog_InsertManualValues()
         self.ui.setupUi(self)
 
@@ -120,7 +120,7 @@ class QDialog_manualVal(QDialog):
 class QDialog_regroup(QDialog):
 
     def __init__(self, parent=None):
-        QWidget.__init__(self, parent)
+        super().__init__(parent)
         self.ui = Ui_Dialog_Regroup()
         self.ui.setupUi(self)
 
@@ -130,7 +130,7 @@ class QDialog_regroup(QDialog):
 class QDialog_removeAll(QDialog):
 
     def __init__(self, parent=None):
-        QWidget.__init__(self, parent)
+        super().__init__(parent)
         self.ui = Ui_Dialog_RemoveAll()
         self.ui.setupUi(self)
 
@@ -370,7 +370,7 @@ class Torricelli(QMainWindow):
                 )
                 return
         try:
-            with open(file_name + '.dat', 'w') as the_file:
+            with open(file_name + '.dat', 'w', encoding='utf-8') as the_file:
                 line = ''
                 for name_i in range(nb_arrays_to_write):
                     line += str(name_list[name_i]) + '\t'
@@ -432,7 +432,7 @@ class Torricelli(QMainWindow):
     ## Displays the reflectivity file
     def display_refl(self):
         try:
-            with open(self.ui.refl_name.text(), 'r') as refl_file:
+            with open(self.ui.refl_name.text(), 'r', encoding='utf-8', errors='replace') as refl_file:
                 self.ui.display_window.setText(refl_file.read())
                 self.ui.display_window.setLineWrapMode(QTextEdit.NoWrap)
                 self.ui.statusbar.showMessage(
@@ -445,7 +445,7 @@ class Torricelli(QMainWindow):
     ## Displays the electron yield file
     def display_ey(self):
         try:
-            with open(self.ui.ey_name.text(), 'r') as ey_file:
+            with open(self.ui.ey_name.text(), 'r', encoding='utf-8', errors='replace') as ey_file:
                 self.ui.display_window.setText(ey_file.read())
                 self.ui.display_window.setLineWrapMode(QTextEdit.NoWrap)
                 self.ui.statusbar.showMessage('EY file is displayed!', 3000)
@@ -455,7 +455,7 @@ class Torricelli(QMainWindow):
     ## Displays the angles file
     def display_angles(self):
         try:
-            with open(self.ui.lineEdit_angles_path.text(), 'r') as angles_file:
+            with open(self.ui.lineEdit_angles_path.text(), 'r', encoding='utf-8', errors='replace') as angles_file:
                 self.ui.display_window.setText(angles_file.read())
                 self.ui.display_window.setLineWrapMode(QTextEdit.NoWrap)
                 self.ui.statusbar.showMessage(
@@ -466,11 +466,11 @@ class Torricelli(QMainWindow):
 
     def load_angles(self):
         try:
-            with open(self.ui.lineEdit_angles_path.text(), 'r') as file_angles:
+            with open(self.ui.lineEdit_angles_path.text(), 'r', encoding='utf-8', errors='replace') as file_angles:
                 info0 = file_angles.readline()
                 info1 = file_angles.readline()
                 info2 = file_angles.readline()
-            with open(self.ui.lineEdit_angles_path.text(), 'r') as file_angles:
+            with open(self.ui.lineEdit_angles_path.text(), 'r', encoding='utf-8', errors='replace') as file_angles:
                 self.slice_to_angle = dict(
                     np.loadtxt(
                         file_angles,
@@ -509,7 +509,7 @@ class Torricelli(QMainWindow):
             str(self.ui.refl_name.text()), dtype="float", skiprows=1)
 
         # The following lines extract the names of the columns in the yield data file
-        with open(str(self.ui.ey_name.text())) as data_ey_raw:
+        with open(str(self.ui.ey_name.text()), encoding='utf-8', errors='replace') as data_ey_raw:
             data_ey_raw.readline(), data_ey_raw.readline()
             ey_column_name_line = data_ey_raw.readline()
 
@@ -939,7 +939,7 @@ class Torricelli(QMainWindow):
                                         value_x,
                                         name_y,
                                         delim=','):
-        with open(fname, 'r') as csvFile:
+        with open(fname, 'r', encoding='utf-8', errors='replace') as csvFile:
             spamreader = csv.DictReader(csvFile, delimiter=delim)
             X = []
             Y = []
@@ -1051,7 +1051,7 @@ class Torricelli(QMainWindow):
             with open(
                     str(self.ui.LineEdit_CurrentWorkingDirectory.text()) +
                     os.sep + "results" + os.sep + "Structure Factor.dat",
-                    'w') as SFfile:
+                    'w', encoding='utf-8') as SFfile:
                 SFfile.write('--- ' + SampleName + ' Sample parameters ---\n')
                 SFfile.write('F0\t=\t' + str(F_0) + '\n')
                 SFfile.write('FH\t=\t' + str(F_H) + '\n')
@@ -1784,7 +1784,7 @@ class Torricelli(QMainWindow):
         with open(
                 Torricelli_program_folder_path + os.sep + 'imports' + os.sep +
                 'Databases' + os.sep + 'Lattices' + os.sep +
-                'AtomCoordinates_' + Cell_type + '.csv', 'r') as atomPos:
+                'AtomCoordinates_' + Cell_type + '.csv', 'r', encoding='utf-8', errors='replace') as atomPos:
             spamreader = csv.DictReader(atomPos, delimiter=',')
             for row in spamreader:  # sum on all atomic positions
                 a = float(eval(row['x (a)']))
@@ -1920,7 +1920,7 @@ class Torricelli(QMainWindow):
         with open(
                 Torricelli_program_folder_path + os.sep + 'imports' + os.sep +
                 'Databases' + os.sep + 'Lattices' + os.sep +
-                'CrystallographicData_Elemental.csv', 'r') as lattices:
+                'CrystallographicData_Elemental.csv', 'r', encoding='utf-8', errors='replace') as lattices:
             spamreader = csv.DictReader(lattices, delimiter=',', quotechar='\'')
             self.elemental_Z = {}
             self.cell_type = {}
@@ -1951,7 +1951,7 @@ class Torricelli(QMainWindow):
         with open(
                 Torricelli_program_folder_path + os.sep + 'imports' + os.sep +
                 'Databases' + os.sep + 'Lattices' + os.sep +
-                'CrystallographicData_Compound.csv', 'r') as lattices_comp:
+                'CrystallographicData_Compound.csv', 'r', encoding='utf-8', errors='replace') as lattices_comp:
             spamreader = csv.DictReader(
                 lattices_comp, delimiter=',', quotechar='\'')
             self.compound_elementA = {}
@@ -1987,7 +1987,7 @@ class Torricelli(QMainWindow):
         with open(
                 Torricelli_program_folder_path + os.sep + 'imports' + os.sep +
                 'Databases' + os.sep + 'DW' + os.sep +
-                'DW_Gao_Elemental_highT.csv', 'r') as gao:
+                'DW_Gao_Elemental_highT.csv', 'r', encoding='utf-8', errors='replace') as gao:
             spamreader = csv.DictReader(gao, delimiter=',')
             self.gao_HT_Z = {}
             self.gao_HT_lattice_type = {}
@@ -2007,7 +2007,7 @@ class Torricelli(QMainWindow):
         with open(
                 Torricelli_program_folder_path + os.sep + 'imports' + os.sep +
                 'Databases' + os.sep + 'DW' + os.sep +
-                'DW_Gao_Elemental_lowT.csv', 'r') as gao:
+                'DW_Gao_Elemental_lowT.csv', 'r', encoding='utf-8', errors='replace') as gao:
             spamreader = csv.DictReader(gao, delimiter=',')
             self.gao_LT_Z = {}
             self.gao_LT_lattice_type = {}
@@ -2030,7 +2030,7 @@ class Torricelli(QMainWindow):
         with open(
                 Torricelli_program_folder_path + os.sep + 'imports' + os.sep +
                 'Databases' + os.sep + 'DW' + os.sep + 'DW_Sears.csv',
-                'r') as sears:
+                'r', encoding='utf-8', errors='replace') as sears:
             spamreader = csv.DictReader(sears, delimiter=',')
             self.sears_Z = {}
             self.sears_M = {}
@@ -2125,7 +2125,7 @@ class Torricelli(QMainWindow):
     ## Reports the evolution of the fitting procedure in a log file
     def write_to_refl_log_file(self, text):
         try:
-            with open(self.log_file_name, 'a') as Refl_log_file:
+            with open(self.log_file_name, 'a', encoding='utf-8') as Refl_log_file:
                 Refl_log_file.write(text + '\n')
         except IOError:
             QMessageBox.warning(
@@ -2187,7 +2187,7 @@ class Torricelli(QMainWindow):
             self.log_file_name = str(
                 self.ui.LineEdit_CurrentWorkingDirectory.text(
                 )) + os.sep + "results" + os.sep + "Fit_refl.log"
-            with open(self.log_file_name, 'w') as Refl_log_file:
+            with open(self.log_file_name, 'w', encoding='utf-8') as Refl_log_file:
                 Refl_log_file.write('')
         except IOError:
             QMessageBox.warning(
@@ -2390,7 +2390,7 @@ class Torricelli(QMainWindow):
     ## Fills the log file.
     def write_line_EY_log_file(self, line):
         try:
-            with open(self.path_fit_ey_log, 'a') as EY_log_file:
+            with open(self.path_fit_ey_log, 'a', encoding='utf-8') as EY_log_file:
                 EY_log_file.write(line + '\n')
         except IOError:
             QMessageBox.warning(
@@ -2568,7 +2568,7 @@ class Torricelli(QMainWindow):
                     self.Components_List_Used_in_EYfit) + '.log'
         self.ui.QTextEdit_FitResult_EY.clear()
         try:
-            with open(self.path_fit_ey_log, 'w') as EY_log_file:
+            with open(self.path_fit_ey_log, 'w', encoding='utf-8') as EY_log_file:
                 EY_log_file.write('')
         except IOError:
             QMessageBox.warning(
@@ -2828,7 +2828,7 @@ class Torricelli(QMainWindow):
             # Read in the existing file
             if os.path.isfile(saveFilePath):
                 try:
-                    with open(saveFilePath, 'r') as saveFile:
+                    with open(saveFilePath, 'r', encoding='utf-8', errors='replace') as saveFile:
                         # Skip the comment line of the file and save them for later
                         tmp_pos = saveFile.tell()
                         #for line in saveFile:
@@ -2904,7 +2904,7 @@ class Torricelli(QMainWindow):
 
             # create or replace *.csv file and write data into it
             try:
-                with open(saveFilePath, 'w') as saveFile:
+                with open(saveFilePath, 'w', encoding='utf-8') as saveFile:
                     saveFile.writelines(comment_lines)
                     #CSVwriter = csv.DictWriter(saveFile, fieldnames=csvHeader, delimiter=';', quoting=csv.QUOTE_NONNUMERIC)
                     CSVwriter = csv.DictWriter(
@@ -3038,7 +3038,7 @@ class Torricelli(QMainWindow):
             self.ui.LineEdit_CurrentWorkingDirectory.text(),
             "data files (*.dat);; All (*)")
         if saveDirectory != '':
-            with open(saveDirectory, 'w') as gammaFile:
+            with open(saveDirectory, 'w', encoding='utf-8') as gammaFile:
                 gammaFile.write(str(self.ui.textEdit_gamma.toPlainText()))
             self.ui.statusbar.showMessage('Gamma parameters exported to file!',
                                           3000)
@@ -3079,9 +3079,11 @@ class Torricelli(QMainWindow):
             self.ui.radioButton_EYinit_man_gamma.setEnabled(True)
             self.ui.doubleSpinBox_EYinit_man_gamma.setEnabled(True)
             if self.ui.doubleSpinBox_ndp_Ekin.value() < 0:
-                QMessageBox.warning(
-                    self, "Warning",
-                    'The photon energy is too small for this core-level.')
+                # Without a Bragg energy yet (e.g. at start-up) there is nothing to warn about
+                if self.ui.doubleSpinBox_ndp_EBragg.value() > 0:
+                    QMessageBox.warning(
+                        self, "Warning",
+                        'The photon energy is too small for this core-level.')
                 return
             if self.ui.lineEdit_angles_path.text() == '':
                 QMessageBox.warning(self, "ERROR", "It seems like that you have not loaded an angle file that connects the slices to certain angles.\n\n "\
@@ -3562,7 +3564,7 @@ class Torricelli(QMainWindow):
                     self.argand.remove_dataSet(id(currentItem))
 
                     # delete the item in the TreeWidget
-                    sip.delete(
+                    shiboken6.delete(
                         currentItem
                     )  # using the C++ 'delete' command... works fine and immediately
 
@@ -3575,7 +3577,7 @@ class Torricelli(QMainWindow):
                     self.argand.remove_originVector(id(currentItem))
 
                     # delete the item in the TreeWidget
-                    sip.delete(
+                    shiboken6.delete(
                         currentItem
                     )  # using the C++ 'delete' command... works fine and immediately
 
@@ -3585,7 +3587,7 @@ class Torricelli(QMainWindow):
     ## This will remove all elements of your list and clear the Argand Diagram
     def Argand_RemoveAll(self):
         dialog = QDialog_removeAll()
-        if dialog.exec_():
+        if dialog.exec():
             self.Argand_Save(
                 str(self.ui.LineEdit_CurrentWorkingDirectory.text()) + os.sep +
                 self.argand_SaveSubFolder + 'autosave_' + self.timestamp() +
@@ -3608,7 +3610,7 @@ class Torricelli(QMainWindow):
             for dataset_name in dataset_names:
                 if dataset_name != '':
                     try:
-                        with open(dataset_name, 'r') as log_file:
+                        with open(dataset_name, 'r', encoding='utf-8', errors='replace') as log_file:
                             lastLine = log_file.readlines()[-1]
                             dic = self.Argand_default_data_dictionary
                             if 5 == len(
@@ -3643,7 +3645,7 @@ class Torricelli(QMainWindow):
         if current_gp is not None and self.Argand_isGroup(current_gp):
             dic = self.Argand_default_data_dictionary.copy()
             dialog = QDialog_manualVal()
-            if dialog.exec_():  # only if OK is clicked
+            if dialog.exec():  # only if OK is clicked
                 name = str(dialog.ui.lineEdit_name.text())
                 if name == "":
                     name = 'Manually added'
@@ -4072,7 +4074,7 @@ class Torricelli(QMainWindow):
                 dialog = QDialog_rename()
                 dialog.ui.lineEdit_newName.setText(item_list[0].text(
                     self.Argand_col['Name']))
-                if dialog.exec_():
+                if dialog.exec():
                     prefix = dialog.ui.lineEdit_newName.text()
                     if len(item_list) == 1:
                         item_list[0].setText(self.Argand_col['Name'], prefix)
@@ -4085,7 +4087,7 @@ class Torricelli(QMainWindow):
             # A small window pops up to ask for the symbol to use
             elif col == self.Argand_col['Symbol']:
                 dialog = QDialog_symbol()
-                if dialog.exec_():  # if OK is clicked
+                if dialog.exec():  # if OK is clicked
                     if dialog.ui.radioButton_o.isChecked():
                         s = 'o'
                     elif dialog.ui.radioButton_t.isChecked():
@@ -4122,7 +4124,7 @@ class Torricelli(QMainWindow):
             self.argand_SaveSubFolder + 'autosave_' + self.timestamp() +
             '_beforeRegroup.csv')
         dialog = QDialog_regroup()
-        if dialog.exec_():  # if OK is clicked
+        if dialog.exec():  # if OK is clicked
             suffix = dialog.ui.lineEdit_GpNameSuffix.text()
             item_list = self.ui.treeWidget_Argand_List.selectedItems()
             item_set_full = set()
@@ -4160,7 +4162,7 @@ class Torricelli(QMainWindow):
                         new_gp.addChild(item.clone())
             # delete the original items (including groups if groups wre selected, too)
             for item in item_list:
-                sip.delete(item)
+                shiboken6.delete(item)
             self.Argand_refresh_tree_and_plot()
 
         else:
@@ -4384,7 +4386,7 @@ class Torricelli(QMainWindow):
                         file_path):  # backup version of the previous file.
                     shutil.move(file_path, file_path + '~')
 
-                with open(file_path, 'w') as csvfile:
+                with open(file_path, 'w', encoding='utf-8') as csvfile:
                     csvfile.write("# Torricelli ver" + __version__ + "\n")
                     fieldnames = ['Type'] + ['checkState'
                                             ] + self.Argand_ColList + ['Path']
@@ -4499,9 +4501,9 @@ class Torricelli(QMainWindow):
             "Torricelli summary file(*.csv);; All (*)")
         if '' != file_path:
             try:
-                total_lines = len(open(file_path).readlines()
+                total_lines = len(open(file_path, encoding='utf-8', errors='replace').readlines()
                                  )  # it really just takes <1s for ~10^6 lines
-                with open(file_path, 'r') as csvfile:
+                with open(file_path, 'r', encoding='utf-8', errors='replace') as csvfile:
                     version = ''.join([
                         c for c in csvfile.readline() if c.isdigit() or c == '.'
                     ])
@@ -5216,8 +5218,12 @@ class Torricelli(QMainWindow):
     # Saves a number of information (folder, values)
     # This file will be read by next use by read_in_user_settings
     def closeEvent(self, event):
+        # Stop the event filters first: during shutdown they would otherwise be called
+        # for widgets whose C++ objects are already being destroyed.
+        self.ui.treeWidget_Argand_List.viewport().removeEventFilter(self)
+        self.removeEventFilter(self)
         user_file_name = Torricelli_program_folder_path + os.sep + 'imports' + os.sep + 'user_settings'
-        user_file = open(user_file_name, 'w')
+        user_file = open(user_file_name, 'w', encoding='utf-8')
         user_file.write(self.ui.LineEdit_CurrentWorkingDirectory.text() + '\n')
         # Tab Theoretical refl and phase
         user_file.write(str(self.ui.doubleSpinBox_theoReflRange.value()) + '\n')
@@ -5274,11 +5280,13 @@ class Torricelli(QMainWindow):
         try:
             with open(
                     Torricelli_program_folder_path + os.sep + 'imports' +
-                    os.sep + 'user_settings', 'r') as f:
-                self.ui.LineEdit_CurrentWorkingDirectory.setText(
-                    f.readline().rstrip('\n'))
-                self.choose_dataFolder(
-                    self.ui.LineEdit_CurrentWorkingDirectory.text())
+                    os.sep + 'user_settings', 'r', encoding='utf-8', errors='replace') as f:
+                last_folder = f.readline().rstrip('\n')
+                self.ui.LineEdit_CurrentWorkingDirectory.setText(last_folder)
+                # Only re-open the last folder if it still exists: an empty or missing
+                # folder would otherwise pop up the folder dialog at start-up.
+                if last_folder and os.path.isdir(last_folder):
+                    self.choose_dataFolder(last_folder)
 
                 # Tab theoretical reflectivity and phase
                 self.ui.doubleSpinBox_theoReflRange.setValue(
@@ -5722,4 +5730,4 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     myapp = Torricelli()
     myapp.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

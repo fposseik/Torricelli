@@ -5,8 +5,9 @@ Tasks to implement step by step, in the suggested order. Several depend on earli
 ## Phase 0 – Foundation (before any new features)
 
 1. **Get Torricelli running on the newer Python version.**
-   - The code imports PyQt5 and `sip`, but the README tells you to install PyQt6. Decide which one to use: moving to PyQt6 is a real port (renamed enums, `exec_()` → `exec()`, the generated `GUI_*.py` files), not just an install change.
+   - ✅ Ported to Python 3.14 and PySide6 (see `requirements.txt`); both example data sets reproduce the manual's results.
    - Remove the 2026 debug prints and the `matplotlib` `plt` leftovers in the reflectivity code.
+   - The PNG pictures of the fits are not saved: the `pyqtgraph` exporter is created but `export()` is never called.
 2. **Automated regression test from the two example data sets.** A script that runs the theory calculation and both fits without the GUI and compares the results with the manual's values (F_c = 0.871 / P_c = 0.688 for SiC, 0.861 / 0.524 for hBN). It covers the CLAUDE.md rule, and every later step can be checked against it.
 3. **A more robust fix for the phase kink**, for example detecting π jumps systematically (`np.unwrap` or similar) instead of the branch and critical-point logic. The test from step 2 shows straight away whether it changes the results.
 4. **Equation references in comments.** Start with the physics (structure factor, η, reflectivity, phase, DW, the yield equation), then keep it as a rule for all new code (could go into CLAUDE.md).
